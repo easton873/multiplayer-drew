@@ -1,5 +1,4 @@
-import { DefaultEventsMap } from "socket.io";
-import { Socket } from "socket.io-client";
+import type { ClientSocket } from "./transport";
 import { GameSetupData, GameWaitingData, LoadData, PlayerWaitingData } from "./bulider";
 import type { FactionData, GameData, GeneralGameData, ReconnectData } from "./types";
 
@@ -20,7 +19,7 @@ const RECONNECT_SUCCESS_KEY = "reconnect success";
 const ROOM_CODE = "roomcode";
 
 export abstract class ClientReceiver {
-    constructor(protected socket : Socket<DefaultEventsMap, DefaultEventsMap>) {
+    constructor(protected socket : ClientSocket) {
         socket.on(LOAD_DATA_KEY, (data : LoadData) => this.handleLoadData(data));
         socket.on(WAITING_PLAYER_KEY, (data : PlayerWaitingData) => this.handlePlayerWaitingInfo(data));
         socket.on(JOIN_SUCCESS_KEY, (token : string) => this.handleJoinSuccess(token));
@@ -102,3 +101,13 @@ export function emitGameOver(io : any, winner : string): void {
 export function emitReconnectSuccess(client : any, data : ReconnectData): void {
     client.emit(RECONNECT_SUCCESS_KEY, data);
 }
+
+/** Every event the server may send to a client (used to filter what a PeerJS host can send to a guest). */
+export const CLIENT_EVENTS: string[] = [
+    LOAD_DATA_KEY, WAITING_PLAYER_KEY, JOIN_SUCCESS_KEY, WAITING_ROOM_UPDATE, START_SUCCESS_KEY, YOUR_TURN_KEY,
+    SET_POS_SUCCESS, GAME_BUILD_SUCCESS, GAME_INSTANCE_KEY, SPECTATOR_GAME_KEY, UPDGRADE_SUCCESS_KEY,
+    GAME_OVER_KEY, RECONNECT_SUCCESS_KEY,
+];
+
+/** Per-frame events: if a connection is backed up, it's fine to skip these because a newer one follows. */
+export const FRAME_EVENTS: string[] = [GAME_INSTANCE_KEY, SPECTATOR_GAME_KEY];

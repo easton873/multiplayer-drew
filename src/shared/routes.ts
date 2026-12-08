@@ -1,6 +1,4 @@
-import { Game } from '../server/game/game.js';
-import { GameRoom } from '../server/game/game_room.js';
-import { DefaultEventsMap, Server, Socket } from 'socket.io';
+import type { GameIO, GameSocket } from './transport.js';
 import { BoardData, GameData, PosData, ResourceData } from './types.js';
 import { ComputerWaitingData, EditComputerData, GameWaitingData, PlayerSetupData, PlayerWaitingData } from './bulider.js';
 
@@ -24,8 +22,8 @@ export const RECONNECT_KEY = "reconnect";
 export const DISCONNECT_KEY = "disconnect";
 
 export abstract class RouteReceiver {
-    constructor(protected client: Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>, 
-        protected io: Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>) {        
+    constructor(protected client: GameSocket, 
+        protected io: GameIO) {        
         client.on(JOIN_ROOM_KEY, (playerName : string, color : string) => this.handleJoinRoom(playerName, color));
         client.on(UPDATE_PLAYER_KEY, (player : PlayerWaitingData) => this.handleUpdateSetupPlayer(player));
         client.on(ADD_COMPUTER_KEY, (data : ComputerWaitingData) => this.handleAddComputerPlayer(data));
@@ -114,3 +112,10 @@ export function emitBackgroundUpdate(socket : any, filename: string): void {
 export function emitReconnect(socket : any, token : string): void {
     socket.emit(RECONNECT_KEY, token);
 }
+
+/** Every event a client may send to the server (a PeerJS host only accepts these from guests). */
+export const ROUTE_EVENTS: string[] = [
+    JOIN_ROOM_KEY, UPDATE_PLAYER_KEY, ADD_COMPUTER_KEY, EDIT_COMPUTER_KEY, REMOVE_COMPUTER_KEY, UPDATE_BOARD_KEY,
+    UPDATE_RESOURCES_KEY, START_GAME_KEY, SUBMIT_START_POS_KEY, UNIT_SPAWN_KEY, DELETE_UNITS_KEY, UPGRADE_ERA_KEY,
+    UPDATE_BACKGROUND_KEY, RECONNECT_KEY,
+];

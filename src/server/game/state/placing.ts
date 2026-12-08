@@ -4,7 +4,7 @@ import type { GameRoom, SetupPlayer } from "../game_room.js";
 import { Game } from "../game.js";
 import { Board } from "../board.js";
 import { Pos } from "../pos.js";
-import { DefaultEventsMap, Server, Socket } from "socket.io";
+import type { GameIO, GameSocket } from "../../../shared/transport.js";
 import { emitSetPosSuccess, emitStartSuccess, emitGameBuilt } from "../../../shared/client.js";
 import { PlayingState } from "./playing.js";
 import type { PosData } from "../../../shared/types.js";
@@ -15,8 +15,8 @@ export class PlacingState implements RoomState {
 
     constructor(
         private room: GameRoom,
-        private io: Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>,
-        private playerClients: Map<string, Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>>,
+        private io: GameIO,
+        private playerClients: Map<string, GameSocket>,
         private callerId: string,
     ) {}
 

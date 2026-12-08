@@ -3,7 +3,7 @@ import { DEFAULT_BG_IMAGE_FILE, FactionData, GameData, GeneralGameData, GeneralH
 import { emitDeleteUnits, emitSpawnUnit } from "../../shared/routes";
 import { RESOURCE_TYPES, ResourceType } from "../../shared/resource_types";
 import { RESOURCE_EMOJI } from "../resources";
-import { removeOptions } from "../../client/main";
+import { removeOptions } from "../util";
 
 const ZOOM_FACTOR = 1.1;
 const HOTKEY_STORAGE_KEY = 'drew_hotkeys';

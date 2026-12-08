@@ -5,7 +5,7 @@ import { emitJoinSuccess, emitLoadData, emitPlayerWaitingInfo, emitReconnectSucc
 import { WaitingState } from "./state/waiting.js";
 import { PlacingState } from "./state/placing.js";
 import { PlayingState } from "./state/playing.js";
-import { DefaultEventsMap, Server, Socket } from "socket.io";
+import type { GameIO, GameSocket } from "../../shared/transport.js";
 import { ComputerWaitingData, EditComputerData, PlayerWaitingData } from "../../shared/bulider.js";
 import { loadData } from "./unit/all_units.js";
 
@@ -15,20 +15,20 @@ const ROOM_CODE = "roomcode";
 export interface GameClient {
   id: string;
 
-  emit(ev: string, ...args: any[]): boolean
+  emit(ev: string, ...args: any[]): unknown
 }
 
 export class ClientHandler extends RouteReceiver {
     private playerId : string | null = null;
 
-    constructor(client: Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>,
-        io: Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>,
+    constructor(client: GameSocket,
+        io: GameIO,
         private room : GameRoom,
-        private playerClients : Map<string, Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>>){
+        private playerClients : Map<string, GameSocket>){
         console.log("guy connected");
         super(client, io);
         this.playerClients.set(this.client.id, this.client);
-        emitLoadData(this.client, loadData());``
+        emitLoadData(this.client, loadData());
     }
 
     private getPlayerId() : string {
