@@ -1,17 +1,24 @@
 import { emitEraUpgrade, emitJoinRoom, emitReconnect, emitStartGme } from '../shared/routes';
-import { io, Socket } from 'socket.io-client';
-import { DefaultEventsMap } from 'socket.io';
 import { ScreenManager } from './screen/manager';
 import { ClientReceiver } from '../shared/client';
 import { FrontendClientHandler } from './handler';
+import { createSocket, role } from './net/connection';
+import { initInvite } from './net/invite';
 
-const socket : Socket<DefaultEventsMap, DefaultEventsMap> = io();
+// Where the game runs depends on the URL: see net/connection.ts
+const socket = createSocket();
+initInvite();
+if (role === 'host') {
+    // Let friends join this tab's game over PeerJS (loaded on demand, so solo play works offline).
+    import('./net/host').then(({ startHosting }) => startHosting());
+}
 const manager : ScreenManager = new ScreenManager(socket);
 const clientHandler : ClientReceiver = new FrontendClientHandler(socket, manager);
 
 socket.on('connect', () => {
+    // Hosts own the game, and it disappears when their tab closes, so there is nothing to rejoin.
     const token = sessionStorage.getItem("reconnectToken");
-    if (token) {
+    if (token && role !== 'host') {
         emitReconnect(socket, token);
     }
 });
@@ -33,11 +40,4 @@ function startGame(): void {
 
 function attemptUpgradeEra(): void {
   emitEraUpgrade(socket);
-}
-
-export function removeOptions(selectElement): void {
-  var i, L = selectElement.options.length - 1;
-  for(i = L; i >= 0; i--) {
-      selectElement.remove(i);
-  }
 }

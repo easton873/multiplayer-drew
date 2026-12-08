@@ -1,8 +1,7 @@
-import { Socket } from "socket.io-client";
+import type { ClientSocket } from "../../shared/transport";
 import { GameScreen } from "./game";
 import { JoinScreen } from "./join";
 import { WaitingScreen } from "./waiting";
-import { DefaultEventsMap } from "socket.io";
 import { GameOverScreen } from "./game_over";
 
 export class ScreenManager {
@@ -10,7 +9,7 @@ export class ScreenManager {
     public waitingScreen : WaitingScreen
     public gameScreen : GameScreen
     public gameOverScreen : GameOverScreen
-    constructor(socket : Socket<DefaultEventsMap, DefaultEventsMap>) {
+    constructor(socket : ClientSocket) {
       this.joinScreen = new JoinScreen();
       this.waitingScreen = new WaitingScreen(socket);
       this.gameScreen = new GameScreen(socket);

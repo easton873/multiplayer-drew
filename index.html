@@ -85,6 +85,8 @@
         <input id="colorInput" type="color" class="pixel-input">
       </div>
       <button id="joinButton" class="pixel-btn">Join</button>
+      <p id="connectionNote" class="pixel-label hidden" role="status"></p>
+      <a id="soloLink" class="pixel-label hidden" href="/">Start your own game instead</a>
     </div>
   </div>
 
@@ -93,6 +95,14 @@
     <div class="waiting-layout">
       <!-- Sidebar -->
       <div class="waiting-sidebar">
+        <!-- Invite -->
+        <div class="pixel-panel" id="inviteDiv">
+          <h3 class="pixel-panel__title">Invite Friends</h3>
+          <input type="text" id="inviteLinkInput" class="pixel-input" readonly placeholder="Setting up invite...">
+          <button id="copyLinkButton" class="pixel-btn pixel-btn--secondary" disabled>Copy invite link</button>
+          <span id="inviteStatus" class="pixel-label" role="status"></span>
+        </div>
+
         <!-- Board Config -->
         <div class="pixel-panel">
           <h3 class="pixel-panel__title">Board Config</h3>
@@ -174,6 +184,15 @@
           <button id="editComputerCancel" class="pixel-btn pixel-btn--secondary">Cancel</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Shown to a guest when the host closes their game -->
+  <div id="disconnectedScreen" class="modal-overlay hidden">
+    <div class="pixel-panel modal-panel">
+      <h3 class="pixel-panel__title">Disconnected</h3>
+      <p id="disconnectedMessage" class="pixel-label"></p>
+      <button id="disconnectedButton" class="pixel-btn">Start your own game</button>
     </div>
   </div>
 

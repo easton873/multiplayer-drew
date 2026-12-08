@@ -33,6 +33,11 @@ const isDevMode = _filename.endsWith('.ts');
 const distPath = isDevMode
   ? path.join(_dirname, '../../dist')   // ts-node: _dirname = src/server/
   : path.join(_dirname, 'dist');         // pkg/bundle: _dirname = project root
+// The page runs the game in the browser unless told to use this server, so send people here to ?server.
+app.get('/', (req, res, next) => {
+  if ('server' in req.query) return next();
+  res.redirect('/?server');
+});
 app.use(express.static(distPath));
 
 function getLanIP(): string | null {
@@ -47,12 +52,12 @@ function getLanIP(): string | null {
 server.listen(3000, () => {
   const lanIP = getLanIP();
   console.log('\nMultiplayer Drew is running!');
-  console.log('  Your browser:  http://localhost:3000');
-  if (lanIP) console.log(`  LAN friends:   http://${lanIP}:3000`);
+  console.log('  Your browser:  http://localhost:3000/?server');
+  if (lanIP) console.log(`  LAN friends:   http://${lanIP}:3000/?server`);
   console.log('\nPress Ctrl+C to stop.\n');
 
   if (!isDevMode) {
-    const url = 'http://localhost:3000';
+    const url = 'http://localhost:3000/?server';
     const cmd = process.platform === 'win32' ? `start ${url}`
               : process.platform === 'darwin' ? `open ${url}`
               : `xdg-open ${url}`;

@@ -3,9 +3,8 @@ import { CHOOSE_FOR_ME_FACTION, EraLoadData, FactionLoadData, GameWaitingData, P
 import { ResourceData } from "../../shared/types";
 import { GOLD_RESOURCE, RESOURCE_TYPES, ResourceType } from "../../shared/resource_types";
 import { RESOURCE_EMOJI, resourceLabel } from "../resources";
-import { Socket } from "socket.io-client";
-import { DefaultEventsMap } from "socket.io";
-import { removeOptions } from "../../client/main";
+import type { ClientSocket } from "../../shared/transport";
+import { removeOptions } from "../util";
 
 const COMPUTER_NAMES = [
   "Greg", "Fred", "Bob", "George", "Carol", "Alice", "Dave", "Eve", "Frank", "Helen", "Susan", "Jack",
@@ -99,7 +98,7 @@ export class WaitingScreen {
     private factions: string[] = [];
     private factionData = new Map<string, FactionLoadData>();
 
-    constructor(private socket : Socket<DefaultEventsMap, DefaultEventsMap>) {
+    constructor(private socket : ClientSocket) {
       this.widthInput.value = "100";
       this.heightInput.value = "100";
 

@@ -1,8 +1,7 @@
-import { Socket } from "socket.io-client";
+import type { ClientSocket } from "../shared/transport";
 import { GameSetupData, GameWaitingData, LoadData, PlayerSetupData, PlayerWaitingData } from "../shared/bulider";
 import { ClientReceiver } from "../shared/client";
 import { ScreenManager } from "./screen/manager";
-import { DefaultEventsMap } from "socket.io";
 import { emitDeleteUnits, emitSpawnUnit, emitSubmitStartPos } from "../shared/routes";
 import { FactionData, GameData, GeneralGameData, PosData, ReconnectData } from "../shared/types";
 
@@ -18,7 +17,7 @@ export class FrontendClientHandler extends ClientReceiver {
     private latestData : GameSetupData;
     private mouseMoveSelectStartPos;
     private clickSelectStartPos;
-    constructor(socket : Socket<DefaultEventsMap, DefaultEventsMap>, private manager : ScreenManager)  {
+    constructor(socket : ClientSocket, private manager : ScreenManager)  {
         super(socket);
     }
     handleJoinSuccess(token : string): void {
@@ -31,8 +30,8 @@ export class FrontendClientHandler extends ClientReceiver {
     handleWaitingRoomUpdate(data: GameWaitingData): void {
         this.manager.waitingScreen.drawPlayerList(data.players);
         this.manager.waitingScreen.fillComputerSelect(data.computerDifficulties);
-        this.manager.waitingScreen.widthLabel.innerHTML = `Board Width: ${data.board.boardX}`;
-        this.manager.waitingScreen.heightLabel.innerHTML = `Board Height: ${data.board.boardY}`;
+        this.manager.waitingScreen.widthLabel.textContent = `Board Width: ${data.board.boardX}`;
+        this.manager.waitingScreen.heightLabel.textContent = `Board Height: ${data.board.boardY}`;
         this.manager.waitingScreen.updateResourceInputs(data.startingResources);
         this.manager.waitingScreen.updateGameInfo(data);
         if (data.backgrounds) {

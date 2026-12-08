@@ -4,7 +4,7 @@ import type { GameRoom } from "../game_room.js";
 import { Game } from "../game.js";
 import { Player } from "../player.js";
 import { Pos } from "../pos.js";
-import { DefaultEventsMap, Server, Socket } from "socket.io";
+import type { GameIO, GameSocket } from "../../../shared/transport.js";
 import { emitGameOver, emitGameState, emitSpectatorGameState, emitUpgradeEraSuccess, emitWaitingRoomUpdate } from "../../../shared/client.js";
 
 export const FRAME_RATE = 30;
@@ -16,8 +16,8 @@ export class PlayingState implements RoomState {
     constructor(
         private room: GameRoom,
         private game: Game,
-        private io: Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>,
-        private playerClients: Map<string, Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>>,
+        private io: GameIO,
+        private playerClients: Map<string, GameSocket>,
     ) {
         console.log('starting game loop');
         this.intervalId = setInterval(() => this.tick(), 1000 / FRAME_RATE);

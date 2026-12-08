@@ -2,11 +2,11 @@ import { EditComputerData, GameWaitingData, PlayerWaitingData, PlayerSetupData, 
 import type { RoomPhase } from "../../shared/types.js";
 import type { RoomState } from "./room_state.js";
 import { WaitingState } from "./state/waiting.js";
-import { randomUUID } from "crypto";
+
 import { Pos } from "./pos.js";
 import { Board } from "./board.js";
 import { Player, PlayerProxy } from "./player.js";
-import { DefaultEventsMap, Socket } from "socket.io";
+import type { GameSocket } from "../../shared/transport.js";
 import { ClientHandler, GameClient } from "./client_handler.js";
 import { emitYourTurn } from "../../shared/client.js";
 import { ComputerDifficulties, CreateComputer } from "./computer/factory.js";
@@ -38,10 +38,10 @@ export class GameRoom {
         this.state = new WaitingState(this, true);
     }
 
-    addPlayer(id : string, name : string, client : Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>, color : string) : string {
+    addPlayer(id : string, name : string, client : GameSocket, color : string) : string {
         let isLeader : boolean = this.players.size == 0; // first to join is leader
         this.players.set(id, new SetupPlayer(id, name, client, color, isLeader));
-        const token = randomUUID();
+        const token = globalThis.crypto.randomUUID();
         this.tokenToPlayerId.set(token, id);
         return token;
     }

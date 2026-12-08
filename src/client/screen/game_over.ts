@@ -11,7 +11,7 @@ export class GameOverScreen {
     }
 
     displayWinner(winner : string): void {
-        this.winnerLabel.innerHTML = `${winner} is the winner!`;
+        this.winnerLabel.textContent = `${winner} is the winner!`;
     }
 }
 
